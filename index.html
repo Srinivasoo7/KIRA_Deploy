@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>KIRA — KaarTech Intelligent Response Agent</title>
+  <title>KIRA — Kaar Intelligent Reasoning Analyst</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -72,7 +72,7 @@
     .bar-meta{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--gray-lt);letter-spacing:.05em;}
     .bar-badge{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:3px 10px;background:#fdf2f2;border:1px solid rgba(155,28,28,0.22);border-radius:100px;}
     
-    /* Updated .agent-body CSS to ensure absolute containment */
+    /* Cleaned up .agent-body CSS */
     .agent-body{
       width:100%;
       height:440px;
@@ -82,7 +82,6 @@
       align-items:center;
       justify-content:center;
       overflow:hidden;
-      transform:translateZ(0); 
     }
 
     /* FOOTER */
@@ -141,45 +140,19 @@
         <div class="bar-r"><span class="bar-meta">v2.0 · ERP · AI · Ontology · Cloud</span><span class="bar-badge">Powered by KaarTech</span></div>
       </div>
       
-      <div class="agent-body">
-        <iframe 
-          id="did-iframe"
-          allow="microphone; camera; autoplay"
-          style="width: 100%; height: 100%; border: none; border-radius: 6px; background: transparent;">
-        </iframe>
+      <div class="agent-body" id="did-container">
         
-        <script>
-          const iframe = document.getElementById('did-iframe');
-          const iframeDoc = iframe.contentWindow.document;
-          
-          iframeDoc.open();
-          iframeDoc.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-              <style>
-                body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-              </style>
-            </head>
-            <body>
-              <script type="module"
-                src="https://agent.d-id.com/v2/index.js"
-                data-mode="full"
-                data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
-                data-agent-id="v2_agt_oMGlYKD_"
-                data-name="did-agent"
-                data-monitor="true"
-                data-orientation="horizontal"
-                data-position="center"
-                data-open-mode="expanded">
-              <\/script>
-            </body>
-            </html>
-          `);
-          iframeDoc.close();
+        <script type="module"
+          src="https://agent.d-id.com/v2/index.js"
+          data-mode="full"
+          data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
+          data-agent-id="v2_agt_oMGlYKD_"
+          data-name="did-agent"
+          data-monitor="true"
+          data-target-id="did-container">
         </script>
+        
       </div>
-
     </div>
   </main>
 
