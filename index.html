@@ -71,7 +71,19 @@
     .bar-r{display:flex;align-items:center;gap:8px;}
     .bar-meta{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--gray-lt);letter-spacing:.05em;}
     .bar-badge{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:3px 10px;background:#fdf2f2;border:1px solid rgba(155,28,28,0.22);border-radius:100px;}
-    .agent-body{width:100%;height:440px;position:relative;background:var(--white);display:flex;align-items:center;justify-content:center;}
+    
+    /* Updated .agent-body CSS */
+    .agent-body{
+      width:100%;
+      height:440px;
+      position:relative;
+      background:var(--white);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      transform:translateZ(0);
+    }
 
     /* FOOTER */
     footer{background:rgba(255,255,255,.93);backdrop-filter:blur(16px);border-top:1px solid rgba(155,28,28,0.1);padding:10px 44px;display:flex;align-items:center;justify-content:space-between;}
@@ -131,7 +143,7 @@
       <div class="agent-body">
         <script type="module"
           src="https://agent.d-id.com/v2/index.js"
-          data-mode="fabio"
+          data-mode="full"
           data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
           data-agent-id="v2_agt_oMGlYKD_"
           data-name="did-agent"
