@@ -72,7 +72,7 @@
     .bar-meta{font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--gray-lt);letter-spacing:.05em;}
     .bar-badge{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:3px 10px;background:#fdf2f2;border:1px solid rgba(155,28,28,0.22);border-radius:100px;}
     
-    /* Updated .agent-body CSS */
+    /* Updated .agent-body CSS to ensure absolute containment */
     .agent-body{
       width:100%;
       height:440px;
@@ -82,7 +82,7 @@
       align-items:center;
       justify-content:center;
       overflow:hidden;
-      transform:translateZ(0);
+      transform:translateZ(0); 
     }
 
     /* FOOTER */
@@ -140,19 +140,46 @@
         <div class="bar-l"><div class="bar-live"></div><span class="bar-title">KIRA — Enterprise AI Advisor</span></div>
         <div class="bar-r"><span class="bar-meta">v2.0 · ERP · AI · Ontology · Cloud</span><span class="bar-badge">Powered by KaarTech</span></div>
       </div>
+      
       <div class="agent-body">
-        <script type="module"
-          src="https://agent.d-id.com/v2/index.js"
-          data-mode="full"
-          data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
-          data-agent-id="v2_agt_oMGlYKD_"
-          data-name="did-agent"
-          data-monitor="true"
-          data-orientation="horizontal"
-          data-position="center"
-          data-open-mode="expanded">
+        <iframe 
+          id="did-iframe"
+          allow="microphone; camera; autoplay"
+          style="width: 100%; height: 100%; border: none; border-radius: 6px; background: transparent;">
+        </iframe>
+        
+        <script>
+          const iframe = document.getElementById('did-iframe');
+          const iframeDoc = iframe.contentWindow.document;
+          
+          iframeDoc.open();
+          iframeDoc.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <style>
+                body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+              </style>
+            </head>
+            <body>
+              <script type="module"
+                src="https://agent.d-id.com/v2/index.js"
+                data-mode="full"
+                data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
+                data-agent-id="v2_agt_oMGlYKD_"
+                data-name="did-agent"
+                data-monitor="true"
+                data-orientation="horizontal"
+                data-position="center"
+                data-open-mode="expanded">
+              <\/script>
+            </body>
+            </html>
+          `);
+          iframeDoc.close();
         </script>
       </div>
+
     </div>
   </main>
 
@@ -279,7 +306,6 @@
   }
 
   function d2(a,b){ const dx=a.x-b.x,dy=a.y-b.y; return dx*dx+dy*dy; }
-  function bz(p0,p1,p2,t){ return (1-t)*(1-t)*p0+2*(1-t)*t*p1+t*t*p2; }
 
   /* ── Main render loop ── */
   function draw(){
