@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIRA — KaarTech Intelligent Response Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:        #a51c1c;
+      --red-dark:   #7a1212;
+      --red-mid:    #c0392b;
+      --red-glow:   rgba(165, 28, 28, 0.12);
+      --black:      #0e0e0e;
+      --white:      #ffffff;
+      --off-white:  #f8f8f8;
+      --border:     #e2e2e2;
+      --gray:       #6b7280;
+      --gray-light: #9ca3af;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--off-white);
+      color: var(--black);
+      overflow: hidden;
+    }
+
+    /* ════════════════════════════════
+       CANVAS BACKGROUND
+    ════════════════════════════════ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ════════════════════════════════
+       PAGE LAYOUT
+    ════════════════════════════════ */
+    .page {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* ════════════════════════════════
+       HEADER
+    ════════════════════════════════ */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 68px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(165,28,28,0.15);
+      box-shadow: 0 1px 0 rgba(165,28,28,0.08), 0 2px 16px rgba(0,0,0,0.06);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .logo-flame {
+      width: 34px; height: 38px;
+      flex-shrink: 0;
+    }
+
+    .logo-sep {
+      width: 1px; height: 30px;
+      background: var(--border);
+    }
+
+    .logo-wordmark {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-brand {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .logo-brand em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .logo-sub {
+      font-size: 8.5px;
+      font-weight: 500;
+      color: var(--gray);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .logo-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 10px;
+      border: 1px solid rgba(165,28,28,0.3);
+      border-radius: 3px;
+      background: rgba(165,28,28,0.04);
+    }
+
+    .logo-badge-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1;
+    }
+
+    .logo-badge-text {
+      font-size: 7.5px;
+      font-weight: 600;
+      color: var(--red);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* right side of header */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-tags {
+      display: flex;
+      gap: 8px;
+    }
+
+    .header-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--gray);
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: rgba(255,255,255,0.7);
+      letter-spacing: 0.06em;
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      background: #fef2f2;
+      border: 1px solid rgba(165,28,28,0.3);
+      border-radius: 100px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--red);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      animation: liveping 2.2s ease-in-out infinite;
+    }
+
+    @keyframes liveping {
+      0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+      50%      { box-shadow: 0 0 0 5px rgba(22,163,74,0.22); }
+    }
+
+    /* ════════════════════════════════
+       MAIN
+    ════════════════════════════════ */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 28px 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* floating ontology labels in background */
+    .float-label {
+      position: absolute;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      color: rgba(165,28,28,0.18);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatLabel 20s ease-in-out infinite;
+    }
+
+    @keyframes floatLabel {
+      0%,100% { transform: translateY(0px); opacity: 0.6; }
+      50%      { transform: translateY(-8px); opacity: 1; }
+    }
+
+    /* intro */
+    .kira-intro {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      animation: riseIn 0.7s ease both;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .kira-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .kira-eyebrow::before,
+    .kira-eyebrow::after {
+      content: '';
+      display: block;
+      width: 30px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--red));
+      opacity: 0.45;
+    }
+
+    .kira-eyebrow::after {
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+
+    .kira-heading {
+      font-size: clamp(28px, 3.8vw, 44px);
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+
+    .kira-heading em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .kira-sub {
+      margin-top: 7px;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--gray);
+      letter-spacing: 0.01em;
+    }
+
+    /* agent card */
+    .agent-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 940px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(165,28,28,0.18);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.8) inset,
+        0 8px 40px rgba(165,28,28,0.08),
+        0 2px 8px rgba(0,0,0,0.07);
+      animation: riseIn 0.7s 0.18s ease both;
+    }
+
+    /* top accent bar */
+    .card-stripe {
+      height: 3px;
+      background: linear-gradient(90deg, var(--red-dark) 0%, var(--red-mid) 60%, transparent 100%);
+    }
+
+    /* top bar */
+    .card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      border-bottom: 1px solid rgba(165,28,28,0.1);
+      background: rgba(248,248,248,0.8);
+    }
+
+    .card-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      animation: liveping 2.2s ease-in-out infinite;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--black);
+      letter-spacing: -0.01em;
+    }
+
+    .card-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      color: var(--gray-light);
+      letter-spacing: 0.06em;
+    }
+
+    .card-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      padding: 3px 10px;
+      background: #fef2f2;
+      border: 1px solid rgba(165,28,28,0.25);
+      border-radius: 100px;
+    }
+
+    .agent-body {
+      width: 100%;
+      min-height: 430px;
+      background: var(--white);
+      position: relative;
+    }
+
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    footer {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(165,28,28,0.1);
+      padding: 12px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--gray);
+    }
+
+    .footer-copy strong { color: var(--red); font-weight: 600; }
+
+    .footer-ontology {
+      display: flex;
+      gap: 6px;
+    }
+
+    .footer-ont-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8.5px;
+      color: rgba(165,28,28,0.5);
+      padding: 2px 7px;
+      border: 1px solid rgba(165,28,28,0.15);
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-size: 11px;
+      color: var(--gray);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- ANIMATED BACKGROUND CANVAS -->
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="page">
+
+    <!-- HEADER -->
+    <header>
+      <a class="logo" href="https://www.kaartech.com" target="_blank">
+        <svg class="logo-flame" viewBox="0 0 34 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 1C17 1 27 8.5 27 19.5C27 24.5 23.5 28.5 20 30C22.5 25 20 20 15.5 17.5C16.5 22 14 27 10.5 28.5C7 25 8 18 11.5 14C8 16.5 6 21.5 7 26C4.5 24 4 20 5.5 16C3 19.5 3 26 6.5 30.5C9 35 13 40 17 42C21 40 25 35 27.5 30.5C31 26 31 19.5 28.5 16C25.5 11 22 5.5 17 1Z" fill="#a51c1c"/>
+          <path d="M17 19C17 19 20 22.5 20 26C20 28 18.5 29.5 17 30.5C17.8 28 17 25.5 15.2 24C15.8 26 14.8 28.5 13 29C11.2 27.5 11.8 24 13.5 21.5C12.2 23 11.2 25.5 11.8 27.5C10.5 25.5 10.5 22.5 12.5 20C14 18.5 15.8 18.5 17 19Z" fill="#6b0f0f"/>
+        </svg>
+
+        <div class="logo-sep"></div>
+
+        <div class="logo-wordmark">
+          <span class="logo-brand">Kaar<em>Tech</em></span>
+          <span class="logo-sub">In Pursuit of Excellence</span>
+        </div>
+
+        <div class="logo-sep"></div>
+
+        <div class="logo-badge">
+          <span class="logo-badge-num">20+</span>
+          <span class="logo-badge-text">Years of Excellence</span>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <div class="header-tags">
+          <span class="header-tag">SAP S/4HANA</span>
+          <span class="header-tag">AI/ML</span>
+          <span class="header-tag">ERP</span>
+          <span class="header-tag">Cloud</span>
+        </div>
+        <div class="status-chip">
+          <div class="status-dot"></div>
+          KIRA Online
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+
+      <!-- floating ontology ghost labels -->
+      <span class="float-label" style="top:12%;left:4%;animation-delay:0s">owl:Class</span>
+      <span class="float-label" style="top:22%;left:7%;animation-delay:2s">rdf:subClassOf</span>
+      <span class="float-label" style="top:65%;left:3%;animation-delay:5s">hasModule</span>
+      <span class="float-label" style="top:80%;left:8%;animation-delay:1s">SAP_ERP_Node</span>
+      <span class="float-label" style="top:14%;right:4%;animation-delay:3s">AI.Inference</span>
+      <span class="float-label" style="top:30%;right:6%;animation-delay:1.5s">dataProperty</span>
+      <span class="float-label" style="top:72%;right:4%;animation-delay:4s">Cloud.Orchestration</span>
+      <span class="float-label" style="top:55%;right:7%;animation-delay:2.5s">ERP.FinanceLedger</span>
+
+      <div class="kira-intro">
+        <div class="kira-eyebrow">KaarTech Intelligent Response Agent</div>
+        <div class="kira-heading">Meet <em>KIRA</em></div>
+        <div class="kira-sub">Your AI-powered enterprise transformation advisor</div>
+      </div>
+
+      <div class="agent-card">
+        <div class="card-stripe"></div>
+        <div class="card-bar">
+          <div class="card-bar-left">
+            <div class="card-live-dot"></div>
+            <span class="card-title">KIRA — Enterprise AI Advisor</span>
+          </div>
+          <div class="card-bar-right">
+            <span class="card-meta">v2.0 · ERP · AI · Cloud</span>
+            <span class="card-badge">Powered by KaarTech</span>
+          </div>
+        </div>
+        <div class="agent-body">
+          <script
+            type="module"
+            src="https://agent.d-id.com/v2/index.js"
+            data-mode="fabio"
+            data-client-key="ck_Z2TL1Qy9U4D5MUT1Zf3KP"
+            data-agent-id="v2_agt_oMGlYKD_"
+            data-name="did-agent"
+            data-monitor="true"
+            data-orientation="horizontal"
+            data-position="right"
+            data-open-mode="expanded">
+          </script>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-left">
+        <div class="footer-copy">© 2026 <strong>KaarTech</strong>. All Rights Reserved.</div>
+        <div class="footer-ontology">
+          <span class="footer-ont-tag">Ontology</span>
+          <span class="footer-ont-tag">ERP</span>
+          <span class="footer-ont-tag">GenAI</span>
+          <span class="footer-ont-tag">S/4HANA</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.kaartech.com" target="_blank">kaartech.com</a>
+        <a href="https://www.kaartech.com/privacy-policy/" target="_blank">Privacy Policy</a>
+        <a href="https://www.kaartech.com/contact-us/" target="_blank">Contact Us</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+  (function () {
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // ── resize ──
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); initNodes(); });
+
+    // ── color palette ──
+    const RED       = 'rgba(165,28,28,';
+    const RED_LIGHT = 'rgba(192,57,43,';
+    const GRAY      = 'rgba(100,116,139,';
+
+    // ── ontology / ERP node labels ──
+    const LABELS = [
+      // Ontology
+      'owl:Class','rdfs:subClassOf','rdf:type','owl:ObjectProperty',
+      'hasInstance','dataProperty','inverseOf','owl:Ontology',
+      // ERP
+      'FI-GL','SD.Order','MM.Procurement','PP.WorkOrder',
+      'CO.CostCenter','HR.Payroll','SAP S/4HANA','ERP.Core',
+      'BTP.Integration','RISE.SAP',
+      // AI / Cloud
+      'LLM.Inference','NLP.Pipeline','AI.Agent',
+      'VectorDB','Embedding','ML.Model',
+      'Cloud.Orchestrate','Kubernetes','Microservice',
+      // Data
+      'DataLake','ETL.Pipeline','HANA.DB','Analytics.KPI',
+    ];
+
+    // ── node class ──
+    class Node {
+      constructor() { this.reset(true); }
+
+      reset(initial) {
+        this.x  = Math.random() * canvas.width;
+        this.y  = initial ? Math.random() * canvas.height : -20;
+        this.vx = (Math.random() - 0.5) * 0.18;
+        this.vy = Math.random() * 0.12 + 0.04;
+        this.label   = LABELS[Math.floor(Math.random() * LABELS.length)];
+        this.radius  = Math.random() * 3 + 2;
+        this.opacity = Math.random() * 0.5 + 0.15;
+        this.pulse   = Math.random() * Math.PI * 2;
+        this.pulseSpd= Math.random() * 0.018 + 0.006;
+        // type determines color
+        this.type = this.label.startsWith('owl') || this.label.startsWith('rdf') || this.label.startsWith('rdfs') || this.label.startsWith('has') || this.label.startsWith('data') || this.label.startsWith('inverse')
+          ? 'ontology'
+          : this.label.includes('SAP') || this.label.includes('ERP') || this.label.includes('FI') || this.label.includes('SD') || this.label.includes('MM') || this.label.includes('PP') || this.label.includes('CO') || this.label.includes('HR') || this.label.includes('BTP') || this.label.includes('RISE') || this.label.includes('HANA')
+          ? 'erp'
+          : 'ai';
+      }
+
+      color(a) {
+        if (this.type === 'ontology') return RED + a + ')';
+        if (this.type === 'erp')      return RED_LIGHT + a + ')';
+        return GRAY + a + ')';
+      }
+
+      update() {
+        this.pulse += this.pulseSpd;
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.y > canvas.height + 30) this.reset(false);
+        if (this.x < -50 || this.x > canvas.width + 50) {
+          this.vx *= -1;
+        }
+      }
+
+      draw() {
+        const r = this.radius + Math.sin(this.pulse) * 0.8;
+        const a = this.opacity * (0.7 + 0.3 * Math.sin(this.pulse));
+
+        // glow
+        const grd = ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,r*5);
+        grd.addColorStop(0, this.color(a * 0.5));
+        grd.addColorStop(1, this.color('0'));
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, r * 5, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+
+        // core dot
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = this.color(a);
+        ctx.fill();
+
+        // label (for larger nodes)
+        if (this.radius > 3.5) {
+          ctx.font = '500 8px "IBM Plex Mono", monospace';
+          ctx.fillStyle = this.color(a * 0.85);
+          ctx.fillText(this.label, this.x + r + 4, this.y + 3);
+        }
+      }
+    }
+
+    // ── edges between close nodes ──
+    function drawEdges(nodes) {
+      const MAX_DIST = 130;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < MAX_DIST) {
+            const alpha = (1 - dist / MAX_DIST) * 0.12;
+            // use the color of the "ontology" node if one of them is
+            const col = (a.type === 'ontology' || b.type === 'ontology') ? RED : (a.type === 'erp' || b.type === 'erp') ? RED_LIGHT : GRAY;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = col + alpha + ')';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // ── grid (very subtle) ──
+    function drawGrid() {
+      const step = 56;
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = 'rgba(165,28,28,0.04)';
+      for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+      }
+    }
+
+    // ── circuit traces ──
+    const traces = [];
+    function initTraces() {
+      traces.length = 0;
+      const count = Math.floor(canvas.width / 120);
+      for (let i = 0; i < count; i++) {
+        traces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          len: Math.random() * 120 + 60,
+          dir: Math.random() > 0.5 ? 'h' : 'v',
+          progress: Math.random(),
+          speed: Math.random() * 0.003 + 0.001,
+          alpha: Math.random() * 0.07 + 0.02,
+        });
+      }
+    }
+
+    function drawTraces() {
+      traces.forEach(t => {
+        t.progress += t.speed;
+        if (t.progress > 1) {
+          t.x = Math.random() * canvas.width;
+          t.y = Math.random() * canvas.height;
+          t.progress = 0;
+          t.dir = Math.random() > 0.5 ? 'h' : 'v';
+          t.len = Math.random() * 120 + 60;
+        }
+        const p = t.progress;
+        const headX = t.dir === 'h' ? t.x + t.len * p : t.x;
+        const headY = t.dir === 'v' ? t.y + t.len * p : t.y;
+        const tailX = t.dir === 'h' ? t.x + t.len * Math.max(0, p - 0.35) : t.x;
+        const tailY = t.dir === 'v' ? t.y + t.len * Math.max(0, p - 0.35) : t.y;
+
+        const grd = ctx.createLinearGradient(tailX, tailY, headX, headY);
+        grd.addColorStop(0, 'rgba(165,28,28,0)');
+        grd.addColorStop(1, `rgba(165,28,28,${t.alpha})`);
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(headX, headY);
+        ctx.strokeStyle = grd;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // dot at head
+        ctx.beginPath();
+        ctx.arc(headX, headY, 1.5, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(165,28,28,${t.alpha * 3})`;
+        ctx.fill();
+      });
+    }
+
+    // ── nodes ──
+    let nodes = [];
+    function initNodes() {
+      nodes = [];
+      const count = Math.min(60, Math.floor((canvas.width * canvas.height) / 18000));
+      for (let i = 0; i < count; i++) nodes.push(new Node());
+      initTraces();
+    }
+    initNodes();
+
+    // ── radial vignette on edges ──
+    function drawVignette() {
+      const grd = ctx.createRadialGradient(
+        canvas.width/2, canvas.height/2, canvas.height * 0.25,
+        canvas.width/2, canvas.height/2, canvas.height * 0.85
+      );
+      grd.addColorStop(0, 'rgba(248,248,248,0)');
+      grd.addColorStop(1, 'rgba(248,248,248,0.55)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // ── main loop ──
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawGrid();
+      drawTraces();
+      drawEdges(nodes);
+      nodes.forEach(n => { n.update(); n.draw(); });
+      drawVignette();
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+  </script>
+</body>
+</html>
